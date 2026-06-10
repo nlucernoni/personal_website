@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en" id="root" data-mode="pro">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Nick Lucernoni</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    @property --c-bg   { syntax: '<color>'; inherits: true; initial-value: #779DD4; }
+    @property --c-card { syntax: '<color>'; inherits: true; initial-value: #1C3878; }
+    @property --c-bdr  { syntax: '<color>'; inherits: true; initial-value: rgba(27,71,150,0.25); }
+    @property --c-txt  { syntax: '<color>'; inherits: true; initial-value: #1B2B47; }
+    @property --c-sub  { syntax: '<color>'; inherits: true; initial-value: rgba(27,43,71,0.55); }
+    @property --c-acc  { syntax: '<color>'; inherits: true; initial-value: #CCFF00; }
+    @property --c-on   { syntax: '<color>'; inherits: true; initial-value: #1B2B47; }
+    @property --c-ktxt { syntax: '<color>'; inherits: true; initial-value: #E6EDF8; }
+    @property --c-ksub { syntax: '<color>'; inherits: true; initial-value: rgba(230,237,248,0.62); }
+    @property --c-klbl { syntax: '<color>'; inherits: true; initial-value: #CCFF00; }
+    @property --c-kbdr { syntax: '<color>'; inherits: true; initial-value: #CCFF00; }
+
+    /* Theme: Product Manager */
+    :root {
+      --c-bg:   #779DD4;
+      --c-card: #1C3878;
+      --c-bdr:  rgba(27,71,150,0.25);
+      --c-txt:  #1B2B47;
+      --c-sub:  rgba(27,43,71,0.55);
+      --c-acc:  #CCFF00;
+      --c-on:   #1B2B47;
+      --c-ktxt: #E6EDF8;
+      --c-ksub: rgba(230,237,248,0.62);
+      --c-klbl: #CCFF00;
+      --c-kbdr: #CCFF00;
+
+      transition:
+        --c-bg   0.75s cubic-bezier(0.4,0,0.2,1),
+        --c-card 0.75s cubic-bezier(0.4,0,0.2,1),
+        --c-bdr  0.75s ease,
+        --c-txt  0.75s ease,
+        --c-sub  0.75s ease,
+        --c-acc  0.75s ease,
+        --c-on   0.75s ease,
+        --c-ktxt 0.75s ease,
+        --c-ksub 0.75s ease,
+        --c-klbl 0.75s ease,
+        --c-kbdr 0.75s ease;
+    }
+
+    /* Theme: Not a Runner */
+    [data-mode="run"] {
+      --c-bg:   #F4EDD9;
+      --c-card: #3B6932;
+      --c-bdr:  rgba(59,105,50,0.4);
+      --c-txt:  #1E1A12;
+      --c-sub:  rgba(30,26,18,0.48);
+      --c-acc:  #E44B1E;
+      --c-on:   #FFFFFF;
+      --c-ktxt: #FEFAF0;
+      --c-ksub: rgba(254,250,240,0.72);
+      --c-klbl: #F0A700;
+      --c-kbdr: #E44B1E;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { -webkit-font-smoothing: antialiased; }
+
+    body {
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      background: var(--c-bg);
+      color: var(--c-txt);
+      min-height: 100dvh;
+      transition: background 0.75s cubic-bezier(0.4,0,0.2,1), color 0.75s ease;
+      overflow-x: hidden;
+    }
+
+    a { text-decoration: none; color: inherit; }
+
+    /* Texture layers */
+    #t-pro, #t-run {
+      position: fixed; inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      transition: opacity 0.75s ease;
+    }
+    #t-pro { opacity: 0.14; }
+    #t-run {
+      opacity: 0;
+      background: url('/brand_assets/Topo_Background.jpg') no-repeat center center / cover;
+      filter: sepia(0.8) saturate(2.5) hue-rotate(85deg) brightness(2.2);
+      mix-blend-mode: multiply;
+    }
+    [data-mode="run"] #t-pro { opacity: 0; }
+    [data-mode="run"] #t-run { opacity: 0.1; }
+
+    /* Grain */
+    #grain {
+      position: fixed; inset: 0;
+      pointer-events: none; z-index: 1;
+      opacity: 0.025;
+    }
+
+    /* Page */
+    .page {
+      position: relative; z-index: 2;
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 56px 44px 88px;
+      animation: pageIn 0.6s cubic-bezier(0.22,0.61,0.36,1) both;
+    }
+
+    @keyframes pageIn {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Toggle */
+    .t-wrap { display: flex; justify-content: center; margin-bottom: 32px; }
+
+    .t-track {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      background: var(--c-card);
+      border: 1px solid var(--c-bdr);
+      border-radius: 100px;
+      padding: 5px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.75s ease, border-color 0.75s ease, box-shadow 0.28s ease;
+    }
+
+    .t-track:hover {
+      box-shadow: 0 0 0 5px color-mix(in srgb, var(--c-acc) 14%, transparent);
+    }
+
+    .t-track:focus-visible { outline: 2px solid var(--c-acc); outline-offset: 4px; border-radius: 100px; }
+
+    .t-glider {
+      position: absolute;
+      top: 5px; left: 5px;
+      height: calc(100% - 10px);
+      background: var(--c-acc);
+      border-radius: 100px;
+      pointer-events: none;
+      z-index: 0;
+      transition:
+        transform  0.54s cubic-bezier(0.34, 1.56, 0.64, 1),
+        background 0.75s ease;
+    }
+
+    .t-opt {
+      position: relative; z-index: 1;
+      padding: 11px 30px;
+      border: none; background: none;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 12px;
+      letter-spacing: 0.13em;
+      text-transform: uppercase;
+      color: var(--c-ksub);
+      border-radius: 100px;
+      cursor: pointer;
+      transition: color 0.32s ease;
+      white-space: nowrap;
+    }
+
+    .t-opt.on { color: var(--c-on); }
+
+    /* Header */
+    .name {
+      font-family: Impact, "Haettenschweiler", "Arial Narrow Bold", sans-serif;
+      font-size: clamp(52px, 7.5vw, 100px);
+      font-weight: 900;
+      letter-spacing: -0.01em;
+      color: var(--c-txt);
+      line-height: 1;
+      text-align: center;
+      transition: color 0.75s ease;
+    }
+
+    [data-mode="run"] .name {
+      font-family: "American Typewriter", "Courier New", Courier, monospace;
+      letter-spacing: -0.035em;
+    }
+
+    .tagline {
+      font-size: clamp(14px, 1.5vw, 19px);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--c-acc);
+      font-weight: 700;
+      text-align: center;
+      margin-top: 6px;
+      line-height: 1.5;
+      transition: color 0.75s ease;
+      min-height: 2em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .nar-logo-img {
+      height: 42px;
+      width: auto;
+      display: block;
+      filter: brightness(0.5) sepia(1) saturate(800%) hue-rotate(335deg) brightness(0.9);
+    }
+
+    /* Accent line under name */
+    .name-accent { display: none; }
+
+    /* CTAs - horizontal, centered */
+    .ctas {
+      display: flex;
+      flex-direction: row;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 30px;
+      transition: opacity 0.34s ease;
+    }
+
+    .ctas.fade { opacity: 0; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      padding: 14px 32px;
+      border-radius: 8px;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.2s ease;
+    }
+
+    .btn:hover   { transform: translateY(-3px); }
+    .btn:active  { transform: translateY(-1px); }
+    .btn:focus-visible { outline: 2px solid var(--c-acc); outline-offset: 4px; border-radius: 8px; }
+
+    .btn-p {
+      background: var(--c-acc);
+      color: var(--c-on);
+      border: none;
+      transition: background 0.75s ease, color 0.75s ease, transform 0.2s ease, filter 0.2s ease;
+      box-shadow: 0 4px 20px color-mix(in srgb, var(--c-acc) 35%, transparent);
+    }
+    .btn-p:hover { filter: brightness(1.08); }
+
+    .btn-s {
+      background: transparent;
+      color: var(--c-txt);
+      border: 1.5px solid var(--c-bdr);
+      transition: color 0.75s ease, border-color 0.5s ease, transform 0.2s ease;
+    }
+    .btn-s:hover { color: var(--c-acc); border-color: var(--c-acc); }
+
+    /* Main grid */
+    .grid {
+      display: grid;
+      grid-template-columns: 5fr 7fr;
+      gap: 28px;
+      margin-top: 52px;
+      align-items: start;
+      transition: opacity 0.34s ease, transform 0.34s ease;
+    }
+
+    [data-mode="run"] .grid { grid-template-columns: 7fr 5fr; }
+
+    .grid.fade { opacity: 0; transform: translateY(18px); }
+
+    /* Headshot */
+    .photo {
+      background: var(--c-card);
+      border: 1px solid var(--c-bdr);
+      border-radius: 12px;
+      overflow: hidden;
+      height: auto;
+      min-height: 0;
+      aspect-ratio: 410 / 558;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.75s ease, border-color 0.75s ease;
+      box-shadow:
+        0 4px 0 0 var(--c-kbdr),
+        0 8px 40px rgba(0,0,0,0.2);
+    }
+
+    [data-mode="run"] .photo {
+      box-shadow:
+        0 4px 0 0 var(--c-acc),
+        0 8px 40px rgba(0,0,0,0.12);
+    }
+
+    .photo img {
+      position: absolute; inset: 0;
+      width: 100%; height: 100%;
+      object-fit: cover;
+      object-position: center top;
+    }
+
+    .photo-lbl {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--c-sub);
+      transition: color 0.75s ease;
+    }
+
+    /* Cards */
+    .cards {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--c-card);
+      border: 1px solid var(--c-bdr);
+      border-right: 3px solid var(--c-kbdr);
+      border-radius: 10px;
+      padding: 26px 30px;
+      cursor: default;
+      transition:
+        background   0.75s ease,
+        border-color 0.75s ease;
+    }
+
+    .card-lbl {
+      font-size: 10px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--c-klbl);
+      margin-bottom: 9px;
+      transition: color 0.75s ease;
+    }
+
+    .card-title {
+      font-family: Impact, "Haettenschweiler", "Arial Narrow Bold", sans-serif;
+      font-size: clamp(14px, 1.5vw, 18px);
+      font-weight: 900;
+      color: var(--c-ktxt);
+      line-height: 1.2;
+      letter-spacing: 0.01em;
+      transition: color 0.75s ease;
+    }
+
+    [data-mode="run"] .card-title {
+      font-family: "American Typewriter", "Courier New", Courier, monospace;
+      letter-spacing: -0.01em;
+      font-weight: 700;
+    }
+
+    .card-body {
+      font-size: 13px;
+      line-height: 1.7;
+      color: var(--c-ksub);
+      margin-top: 8px;
+      transition: color 0.75s ease;
+    }
+
+    .card-line2 {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid color-mix(in srgb, var(--c-bdr) 60%, transparent);
+      transition: color 0.75s ease, border-color 0.75s ease;
+    }
+
+    [data-mode="run"] .card-line2 { font-weight: 700; }
+    [data-mode="run"] .card { border-right: 1px solid var(--c-bdr); border-left: 3px solid var(--c-kbdr); }
+
+    /* PRO: constrain cards column to match photo height exactly */
+    [data-mode="pro"] .cards { height: 558px; gap: 16px; }
+    [data-mode="pro"] .card { flex: 1; padding: 18px 26px; overflow: hidden; }
+    [data-mode="pro"] .card-lbl { margin-bottom: 7px; }
+    [data-mode="pro"] .card-body { font-size: 12px; line-height: 1.5; margin-top: 6px; }
+    [data-mode="pro"] .card-line2 { margin-top: 8px; padding-top: 8px; }
+
+    /* Responsive */
+    @media (max-width: 700px) {
+      .page { padding: 36px 20px 64px; }
+      .grid,
+      [data-mode="run"] .grid { grid-template-columns: 1fr; }
+      .photo { height: auto; aspect-ratio: 4/3; min-height: 0; }
+      [data-mode="run"] #g-right { order: -1; }
+      .ctas { gap: 10px; }
+      .btn { padding: 12px 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Product Manager texture: chevrons, animated upward via JS -->
+  <svg id="t-pro" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <defs>
+      <pattern id="p-chev" x="0" y="0" width="160" height="160" patternUnits="userSpaceOnUse">
+        <!-- Upward chevrons, steel blue -->
+        <polyline points="14,30 26,16 38,30"    fill="none" stroke="#6B7FA8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="76,14 88,0  100,14"   fill="none" stroke="#6B7FA8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="118,44 130,30 142,44" fill="none" stroke="#6B7FA8" stroke-width="2"   stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="42,76  54,62 66,76"   fill="none" stroke="#6B7FA8" stroke-width="2"   stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="94,84 106,70 118,84"  fill="none" stroke="#6B7FA8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="16,110 28,96 40,110"  fill="none" stroke="#6B7FA8" stroke-width="2"   stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="62,130 74,116 86,130" fill="none" stroke="#6B7FA8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="114,118 126,104 138,118" fill="none" stroke="#6B7FA8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="32,148 44,134 56,148" fill="none" stroke="#6B7FA8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Right-pointing chevrons -->
+        <polyline points="48,36 60,48 48,60"    fill="none" stroke="#6B7FA8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="122,130 134,142 122,154" fill="none" stroke="#6B7FA8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        <!-- Lime accent chevrons -->
+        <polyline points="98,18 110,4 122,18"   fill="none" stroke="#CCFF00" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="6,62  18,48 30,62"    fill="none" stroke="#CCFF00" stroke-width="2"   stroke-linecap="round" stroke-linejoin="round"/>
+        <polyline points="132,90 144,76 156,90" fill="none" stroke="#CCFF00" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#p-chev)"/>
+  </svg>
+
+  <!-- Not a Runner texture: topo photograph, seamlessly tiling -->
+  <div id="t-run"></div>
+
+  <!-- Grain overlay -->
+  <svg id="grain" xmlns="http://www.w3.org/2000/svg" width="100%" height="100%">
+    <filter id="fnoise">
+      <feTurbulence type="fractalNoise" baseFrequency="0.68" numOctaves="3" stitchTiles="stitch"/>
+      <feColorMatrix type="saturate" values="0"/>
+    </filter>
+    <rect width="100%" height="100%" filter="url(#fnoise)"/>
+  </svg>
+
+  <div class="page">
+
+    <!-- Toggle pill -->
+    <div class="t-wrap">
+      <div class="t-track" id="tt" role="switch" aria-label="Toggle between Product Manager and Not a Runner" tabindex="0"
+           onclick="switchMode()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchMode()}">
+        <div class="t-glider" id="tg"></div>
+        <button class="t-opt on" id="ob-pro" onclick="event.stopPropagation();go('pro')">Product Manager</button>
+        <button class="t-opt"    id="ob-run" onclick="event.stopPropagation();go('run')">Not a Runner</button>
+      </div>
+    </div>
+
+    <!-- Name + accent + tagline -->
+    <h1 class="name">Nick Lucernoni</h1>
+    <span class="name-accent" id="name-accent"></span>
+    <p class="tagline" id="tagline"></p>
+
+    <!-- CTA buttons -->
+    <div class="ctas" id="ctas"></div>
+
+    <!-- Main content grid -->
+    <div class="grid" id="grid">
+      <div id="g-left"></div>
+      <div id="g-right"></div>
+    </div>
+
+  </div>
+
+  <script>
+    /* Content data */
+    const D = {
+      pro: {
+        tagline: 'Senior Product Line Manager',
+        layout: { left: 'photo', right: 'cards' },
+        photo: '/brand_assets/Professional_Headshot.JPG',
+        cards: [
+          {
+            lbl:   'Nike - Product Line Manager, Footwear',
+            title: '$3B Running Footwear Portfolio',
+            body:  'End-to-end ownership of 12+ running footwear models. Driving lifecycle strategy, line extensions, and seasonal planning.',
+            line2: '<strong>Cross-Functional Teammates:</strong> Footwear Design, Footwear Development, Product Engineering, Color Design, Material Design, Material Development.'
+          },
+          {
+            lbl:   'Nike - Product Manager, Digital',
+            title: 'First AR Experience in Nike Running',
+            body:  'Delivered Nike\'s first in-house Augmented Reality launch for the Pegasus 40. Set a new benchmark for product storytelling at launch.',
+            line2: '<strong>Cross-Functional Teammates:</strong> UI Design, Front-End Development, Back-End Engineering.'
+          },
+          {
+            lbl:   'Nike - Materials Program Management',
+            title: 'Material Program Strategy',
+            body:  'Defined sourcing and cost strategy across a ~$1.5B materials portfolio, balancing cost targets with performance and sustainability requirements.',
+            line2: '<strong>Cross-Functional Teammates:</strong> Chemical Engineering, Product Engineering, Product Development, Various Supply Chain Functions.'
+          }
+        ],
+        ctas: [
+          { label: 'LinkedIn', href: 'https://www.linkedin.com/in/nicklucernoni/', primary: true,
+            icon: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16 8a6 6 0 016 6v7h-4v-7a2 2 0 00-4 0v7h-4v-7a6 6 0 016-6z"/><circle cx="4" cy="4" r="2"/><rect x="2" y="9" width="4" height="12"/></svg>` },
+          { label: 'Email', href: 'mailto:nlucernoni@gmail.com', primary: false,
+            icon: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 01-2.06 0L2 7"/></svg>` }
+        ]
+      },
+      run: {
+        tagline: '<img class="nar-logo-img" src="/brand_assets/NAR_logo.png" alt="Not a Runner">',
+        layout: { left: 'cards', right: 'photo' },
+        photo: '/brand_assets/Running_Headshot.JPG',
+        cards: [
+          {
+            lbl:   'My Why',
+            title: 'Using humor to inspire movement',
+            body:  'My goal is to make trail running fun by leaning into the absurdity of ultra running.',
+            line2: 'Life is too short to be serious - Come for the chaos, stay for the long run.'
+          },
+          {
+            lbl:   'Most Recent Race',
+            title: 'ACG Gorge Waterfalls 100K',
+            body:  '62 miles of single track between waterfalls with 2 miles of vert.',
+            line2: 'Finish Time: 13:57:44. Place 131/445. Worth every KM.'
+          },
+          {
+            lbl:   'Social',
+            title: '7K Followers + 700K Monthly Impressions',
+            body:  'The numbers keep going up, so I keep running.',
+            line2: 'Looking for a fuel brand who gets the bit.'
+          }
+        ],
+        ctas: [
+          { label: 'Instagram', href: 'https://www.instagram.com/nicklucernoni', primary: true,
+            icon: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="5"/><circle cx="17.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/></svg>` },
+          { label: 'Strava', href: 'https://strava.app.link/yMyp32miO3b', primary: false,
+            icon: `<svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M15.4 17.9l-2.1-4.1H10.2L15.4 24l5.2-10.2H17.5m-7-5.6l2.8 5.6h4.2L10.5 0 2 16.8h4.2"/></svg>` },
+          { label: 'Partnerships', href: 'mailto:nickisnotarunner@gmail.com', primary: false,
+            icon: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-8.97 5.7a1.94 1.94 0 01-2.06 0L2 7"/></svg>` }
+        ]
+      }
+    };
+
+    /* Helpers */
+    function photoHTML(mode) {
+      return `<div class="photo">
+        <img src="${D[mode].photo}" alt="Nick Lucernoni" onerror="this.style.display='none'">
+        <span class="photo-lbl">Photo</span>
+      </div>`;
+    }
+
+    function cardsHTML(mode) {
+      return `<div class="cards">${D[mode].cards.map(c => `
+        <div class="card">
+          <div class="card-lbl">${c.lbl}</div>
+          <div class="card-title">${c.title}</div>
+          <div class="card-body">${c.body}</div>
+          ${c.line2 ? `<div class="card-body card-line2">${c.line2}</div>` : ''}
+        </div>`).join('')}</div>`;
+    }
+
+    function ctasHTML(mode) {
+      return D[mode].ctas.map(c => {
+        const ext = c.href.startsWith('http') ? ' target="_blank" rel="noopener noreferrer"' : '';
+        return `<a href="${c.href}" class="btn btn-${c.primary ? 'p' : 's'}"${ext}>${c.icon}${c.label}</a>`;
+      }).join('');
+    }
+
+    /* Render content */
+    function paint(mode) {
+      const d = D[mode];
+      document.getElementById('tagline').innerHTML = d.tagline;
+      document.getElementById('g-left').innerHTML  = d.layout.left  === 'photo' ? photoHTML(mode) : cardsHTML(mode);
+      document.getElementById('g-right').innerHTML = d.layout.right === 'photo' ? photoHTML(mode) : cardsHTML(mode);
+      document.getElementById('ctas').innerHTML    = ctasHTML(mode);
+      document.getElementById('grid').className = 'grid run-top';
+    }
+
+    /* Position toggle glider */
+    function reglide(mode) {
+      const bPro = document.getElementById('ob-pro');
+      const bRun = document.getElementById('ob-run');
+      const g    = document.getElementById('tg');
+      if (mode === 'pro') {
+        bPro.classList.add('on');
+        bRun.classList.remove('on');
+        g.style.width     = bPro.offsetWidth + 'px';
+        g.style.transform = 'translateX(0)';
+      } else {
+        bRun.classList.add('on');
+        bPro.classList.remove('on');
+        g.style.width     = bRun.offsetWidth + 'px';
+        g.style.transform = `translateX(${bPro.offsetWidth}px)`;
+      }
+      document.getElementById('tt').setAttribute('aria-checked', mode === 'run' ? 'true' : 'false');
+    }
+
+    /* Mode switch */
+    let cur = 'pro', busy = false;
+
+    function go(target) {
+      if (target === cur || busy) return;
+      busy = true;
+      const grid = document.getElementById('grid');
+      const ctas = document.getElementById('ctas');
+      grid.classList.add('fade');
+      ctas.classList.add('fade');
+      document.documentElement.dataset.mode = target;
+      cur = target;
+      reglide(target);
+      setTimeout(() => {
+        paint(target);
+        grid.classList.remove('fade');
+        ctas.classList.remove('fade');
+        busy = false;
+      }, 360);
+    }
+
+    function switchMode() { go(cur === 'pro' ? 'run' : 'pro'); }
+
+    /* Init */
+    paint('pro');
+    requestAnimationFrame(() => requestAnimationFrame(() => reglide('pro')));
+
+    /* URL param: ?tab=run for direct link */
+    const urlTab = new URLSearchParams(location.search).get('tab');
+    if (urlTab === 'run') {
+      document.documentElement.dataset.mode = 'run';
+      cur = 'run';
+      paint('run');
+      requestAnimationFrame(() => requestAnimationFrame(() => reglide('run')));
+    }
+
+    /* Animate chevrons floating upward */
+    (function animateChevrons() {
+      const pat = document.getElementById('p-chev');
+      if (!pat) return;
+      let offset = 0;
+      function tick() {
+        offset = (offset + 0.16) % 160;
+        pat.setAttribute('y', -offset);
+        requestAnimationFrame(tick);
+      }
+      requestAnimationFrame(tick);
+    })();
+  </script>
+
+</body>
+</html>
